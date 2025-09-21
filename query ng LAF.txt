@@ -1,0 +1,95 @@
+CREATE DATABASE IF NOT EXISTS lost_found_db;
+USE lost_found_db;
+
+-- Admins table
+CREATE TABLE IF NOT EXISTS admins (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    email VARCHAR(100) NOT NULL UNIQUE,
+    password VARCHAR(255) NOT NULL
+);
+
+-- Insert a default admin (password = "admin123")
+INSERT INTO admins (email, password) VALUES ('admin@example.com', MD5('admin123'));
+
+-- Items table
+CREATE TABLE IF NOT EXISTS items (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    report_type ENUM('Lost','Found') NOT NULL,
+    time_lost DATETIME NOT NULL,
+    name VARCHAR(100) NOT NULL,
+    section VARCHAR(50) NOT NULL,
+    item VARCHAR(255) NOT NULL,
+    location VARCHAR(255) NOT NULL,
+    image VARCHAR(255) DEFAULT NULL,
+    status ENUM('pending','approved','found') DEFAULT 'pending',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+ALTER TABLE items ADD COLUMN IF NOT EXISTS image VARCHAR(255) DEFAULT NULL;
+
+ CREATE TABLE report_logs (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    item_id INT NOT NULL,
+    user_name VARCHAR(100),
+    remarks TEXT,
+    reported_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (item_id) REFERENCES items(id) ON DELETE CASCADE
+);
+ALTER TABLE items ADD COLUMN details TEXT NULL AFTER item;
+
+
+if di gumana eto yung isang query 
+
+CREATE DATABASE IF NOT EXISTS lost_found_db;
+USE lost_found_db;
+
+-- Admins table
+CREATE TABLE IF NOT EXISTS admins (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    email VARCHAR(100) NOT NULL UNIQUE,
+    password VARCHAR(255) NOT NULL
+);
+
+-- Insert a default admin (password = "admin123")
+INSERT INTO admins (email, password) 
+VALUES ('admin@example.com', MD5('admin123'))
+ON DUPLICATE KEY UPDATE email=email;
+
+-- Items table
+CREATE TABLE IF NOT EXISTS items (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    report_type ENUM('Lost','Found') NOT NULL,
+    time_lost DATETIME NOT NULL,
+    name VARCHAR(100) NOT NULL,
+    section VARCHAR(50) NOT NULL,
+    item VARCHAR(255) NOT NULL,
+    details TEXT NULL,
+    location VARCHAR(255) NOT NULL,
+    image VARCHAR(255) DEFAULT NULL,
+    verification_question VARCHAR(255) NULL,
+    verification_answer VARCHAR(255) NULL,
+    status ENUM('pending','approved','found') DEFAULT 'pending',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Claim Reports table (renamed from report_logs)
+CREATE TABLE IF NOT EXISTS claim_reports (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    item_id INT NOT NULL,
+    claimant_name VARCHAR(100) NOT NULL,
+    remarks TEXT,
+    status ENUM('claimed','settled') DEFAULT 'claimed',
+    reported_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (item_id) REFERENCES items(id) ON DELETE CASCADE
+);
+
+-- Report Settled table (connected to claim_reports)
+CREATE TABLE IF NOT EXISTS report_settled (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    claim_id INT NOT NULL,
+    settled_by VARCHAR(100) NOT NULL, -- admin or staff
+    settled_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    notes TEXT,
+    FOREIGN KEY (claim_id) REFERENCES claim_reports(id) ON DELETE CASCADE
+);
+
+
